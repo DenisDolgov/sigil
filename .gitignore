@@ -2,3 +2,6 @@
 .turbo
 node_modules
 .husky/_/
+.env
+dist/
+*.tsbuildinfo
