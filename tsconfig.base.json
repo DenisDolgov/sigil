@@ -1,5 +1,10 @@
 {
   "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@sigil/*": ["packages/*/src"]
+    },
     "target": "ES2022",
     "module": "NodeNext",
     "declaration": true,
@@ -11,7 +16,5 @@
     "forceConsistentCasingInFileNames": true
   },
   "files": [],
-  "references": [
-    { "path": "./apps/api" }
-  ]
+  "references": [{ "path": "./apps/api" }, { "path": "./packages/shared" }]
 }
