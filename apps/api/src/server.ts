@@ -1,48 +1,56 @@
+import fastifySensible from '@fastify/sensible';
 import Fastify from 'fastify';
-import linksRoutes from "./modules/links/links.routes.js";
-import healthRoutes from "./modules/health/health.routes.js";
-import dbConnector from "./plugins/dbConnector.js";
-import {serializerCompiler, validatorCompiler, ZodTypeProvider} from "fastify-type-provider-zod";
-import fastifySensible from "@fastify/sensible";
-import { env } from "./config/config.js";
+import {
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from 'fastify-type-provider-zod';
+import { env } from './config/config.js';
+import healthRoutes from './modules/health/health.routes.js';
+import linksRoutes from './modules/links/links.routes.js';
+import { errorHandler } from './plugins/errorHandler.js';
 
 const envToLogger = {
-    development: {
-        transport: {
-            target: 'pino-pretty',
-            options: {
-                translateTime: 'HH:MM:ss Z',
-                ignore: 'pid,hostname',
-            },
-        },
+  development: {
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        translateTime: 'HH:MM:ss Z',
+        ignore: 'pid,hostname',
+      },
     },
-    production: true,
-    test: false,
-}
+  },
+  production: {
+    level: 'info',
+    redact: {
+      paths: ['req.headers.authorization', 'req.headers.cookie', 'req.remoteAddress'],
+      censor: '⛔ HIDDEN ⛔',
+    },
+  },
+  test: false,
+};
 
 export function buildApp() {
-    const fastify = Fastify({
-        logger: envToLogger[env.NODE_ENV],
-    });
+  const fastify = Fastify({
+    logger: envToLogger[env.NODE_ENV],
+  }).withTypeProvider<ZodTypeProvider>();
 
-    // zod schema validation
-    fastify.withTypeProvider<ZodTypeProvider>();
-    fastify.setValidatorCompiler(validatorCompiler);
-    fastify.setSerializerCompiler(serializerCompiler);
+  // zod schema validation
+  fastify.setValidatorCompiler(validatorCompiler);
+  fastify.setSerializerCompiler(serializerCompiler);
 
-    // ecosystem plugins
-    // postgres
-    fastify.register(dbConnector);
-    // http errors plugin
-    fastify.register(fastifySensible, {
-        sharedSchemaId: 'HttpError',
-    });
+  // ecosystem plugins
+  // http errors plugin
+  fastify.register(fastifySensible, {
+    sharedSchemaId: 'HttpError',
+  });
 
-    // custom plugins
+  // custom plugins
+  fastify.register(errorHandler);
 
-    // routes
-    fastify.register(healthRoutes);
-    fastify.register(linksRoutes);
+  // routes
+  fastify.register(healthRoutes);
+  fastify.register(linksRoutes);
 
-    return fastify;
+  return fastify;
 }

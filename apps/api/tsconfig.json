@@ -1,6 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "baseUrl": "src",
+    "paths": {
+      "@sigil/*": ["../../../packages/*/src"]
+    },
     "outDir": "dist",
     "rootDir": "src"
   },
